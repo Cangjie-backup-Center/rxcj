@@ -6,4 +6,7 @@ let observable = Observable<Int64>
 .subscribe(FuncObserver<Int64>().onNext{v => println(v)})
 .withCurrent()
 .defer()
+
+observable.dispose()// 每次获取下次数据前都会检查内部变量disposed_，disposed是false的立即结束。dispose()修改disposed_为true。
+//disposed_类型是AtomicBool
 ```
