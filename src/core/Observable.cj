@@ -122,9 +122,14 @@ public class Observable<T> {
     }
 }
 public class SingleIterator<T> <: Iterator<T> {
+    private let got = AtomicBool(false)
     public SingleIterator(private let item: ?T) {}
 
     public func next(): Option<T> {
+        if(got.load()){
+            return None<T>
+        }
+        got.store(true)
         item
     }
 }
