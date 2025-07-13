@@ -13,20 +13,17 @@ public interface Observer<T> {
     func onNext(item: T): Unit
     func onError(ex: Exception): Unit 
     func onComplete(): Unit
-    func onSubscribe(disposable: Disposable): Unit
 }
 
 public class EmptyObserver<T> <: Observer<T> {
     public func onNext(item: T): Unit {}
     public func onError(ex: Exception): Unit {}
     public func onComplete(): Unit {}
-    public func onSubscribe(disposable: Disposable): Unit {}
 }
 public class FuncObserver<T> <: Observer<T> {
     private var nextFunc: (T) -> Unit = {_ => }
     private var errorFunc: (Exception) -> Unit = {_ => }
     private var completeFunc: () -> Unit = { => }
-    private var subscribeFunc: (Disposable) -> Unit = {_ => }
 
     public func onNext(item: T): Unit {
         nextFunc(item)
@@ -36,9 +33,6 @@ public class FuncObserver<T> <: Observer<T> {
     }
     public func onComplete(): Unit {
         completeFunc()
-    }
-    public func onSubscribe(disposable: Disposable): Unit {
-        subscribeFunc(disposable)
     }
     public func onNext(callee: (T) -> Unit): This {
         nextFunc = callee
@@ -50,10 +44,6 @@ public class FuncObserver<T> <: Observer<T> {
     }
     public func onComplete(callee: () -> Unit): This {
         completeFunc = callee
-        this
-    }
-    public func onSubscribe(callee: (Disposable) -> Unit): This {
-        subscribeFunc = callee
         this
     }
 }
@@ -89,8 +79,5 @@ public class CombinedObserver<T> <: Observer<T> {
     }
     public func onComplete(): Unit {
         call{o => o.onComplete()}
-    }
-    public func onSubscribe(disposable: Disposable): Unit {
-        call{o => o.onSubscribe(disposable)}
     }
 }
