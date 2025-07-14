@@ -154,7 +154,7 @@ class SingleScheduler<T> <: Scheduler<T> {
                         let queues = w.queues
                         let qsize = queues.size
                         var stolen = 0
-                        for(i in 1 .. qsize - 1){
+                        for(i in 1 .. qsize){
                             if(let Some(state) <- queues[(index + i) % qsize].queue.tryRemove()){
                                 stolen++
                                 if(!exec(state)){
