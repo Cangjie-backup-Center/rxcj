@@ -5,15 +5,15 @@
     You may obtain a copy of Mulan PSL v2 at:
             http://license.coscl.org.cn/MulanPSL2
     THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
-    See the Mulan PSL v2 for more details.  
-*/
+    See the Mulan PSL v2 for more details.
+ */
 package rxcj.core
 
 /**
  * 观察者调度器
  */
 public abstract class Scheduler<T> {
-    public Scheduler(protected var observer: Observer<T>){}
+    public Scheduler(protected var observer: Observer<T>) {}
     /**
      * 伪代码
      * try {
@@ -69,45 +69,48 @@ public abstract class Scheduler<T> {
      * 一个线程对应一个数据队列，被观察者的产生的数据按循环推入数据队列
      * queueSize是线程队列容量，policy是背压策略
      */
-    public static func fixed(observer: Observer<T>, threads: Int64, queueSize: Int64, policy!: BackPressure = BackPressure.Current): Scheduler<T> {
+    public static func fixed(observer: Observer<T>, threads: Int64, queueSize: Int64,
+        policy!: BackPressure = BackPressure.Current): Scheduler<T> {
         FixedScheduler(observer, threads, queueSize, policy: policy)
     }
 }
+
 class AlwaysNewScheduler<T> <: Scheduler<T> {
-    init(observer: Observer<T>){
+    init(observer: Observer<T>) {
         super(observer)
     }
     public func schedule(item: ?T): Unit {
         spawn {
-            try{
-                if(let Some(v) <- item) {
+            try {
+                if (let Some(v) <- item) {
                     this.observer.onNext(v)
-                }else{
+                } else {
                     this.observer.onComplete()
                 }
-            } catch(e: Exception) {
+            } catch (e: Exception) {
                 this.observer.onError(e)
             }
         }
     }
     public func schedule(ex: Exception): Unit {
-        spawn{
+        spawn {
             this.observer.onError(ex)
         }
     }
 }
+
 class CurrentScheduler<T> <: Scheduler<T> {
-    init(observer: Observer<T>){
+    init(observer: Observer<T>) {
         super(observer)
     }
     public func schedule(item: ?T): Unit {
-        try{
-            if(let Some(v) <- item) {
+        try {
+            if (let Some(v) <- item) {
                 this.observer.onNext(v)
-            }else{
+            } else {
                 this.observer.onComplete()
             }
-        } catch(e: Exception) {
+        } catch (e: Exception) {
             this.observer.onError(e)
         }
     }
@@ -115,10 +118,12 @@ class CurrentScheduler<T> <: Scheduler<T> {
         this.observer.onError(ex)
     }
 }
+
 enum SingleSchedulerState<T> {
     | Item(?T)
     | Ex(Exception)
 }
+
 class SingleScheduler<T> <: Scheduler<T> {
     var wrapper = None<FixedScheduler<T>>
     private SingleScheduler(
@@ -130,16 +135,21 @@ class SingleScheduler<T> <: Scheduler<T> {
         spawn{
             try{
                 while(let state <- queue.remove()){
-                    func exec(state: SingleSchedulerState<T>): Unit {
+                    func exec(state: SingleSchedulerState<T>): Bool {
                         match(state){
                             case Item(item) => match(item){
                                 case Some(v) => this.observer.onNext(v)
-                                case _ => ()
+                                case _ => 
+                                    this.observer.onComplete()
+                                    return false
                             }
                             case Ex(e) => throw e
                         }
+                        true
                     }
-                    exec(state)
+                    if(!exec(state)){
+                        return
+                    }
                     if(let Some(w) <- wrapper){
                         let queues = w.queues
                         let qsize = queues.size
@@ -148,7 +158,9 @@ class SingleScheduler<T> <: Scheduler<T> {
                             for(i in 1 .. qsize - 1){
                                 if(let Some(state) <- queues[(index + i) % qsize].queue.tryRemove()){
                                     stolen++
-                                    exec(state)
+                                    if(!exec(state)){
+                                        return
+                                    }
                                 }
                                 if(this.queue.size > 0) {
                                     break
@@ -161,7 +173,6 @@ class SingleScheduler<T> <: Scheduler<T> {
                         }
                     }
                 }
-                this.observer.onComplete()
             }catch(e: Exception) {
                 this.observer.onError(e)
             }
@@ -215,25 +226,26 @@ class SingleScheduler<T> <: Scheduler<T> {
         schedule(Ex(ex))
     }
 }
+
 class FixedScheduler<T> <: Scheduler<T> {
     private let index = AtomicInt64(0)
-    private FixedScheduler(let queues: Array<SingleScheduler<T>>){
+    private FixedScheduler(let queues: Array<SingleScheduler<T>>) {
         super(queues[0].observer)
-        for(scheduler in queues) {
+        for (scheduler in queues) {
             scheduler.wrapper = this
         }
     }
 
     public init(observer: Observer<T>, threads: Int64, policy!: BackPressure = BackPressure.Current) {
-        this(Array<SingleScheduler<T>>(threads){i => SingleScheduler<T>(observer, policy: policy, index: i)})
+        this(Array<SingleScheduler<T>>(threads) {i => SingleScheduler<T>(observer, policy: policy, index: i)})
     }
-    public init(observer: Observer<T>, threads: Int64, queueSize: Int64, policy!: BackPressure = BackPressure.Current){
-        this(Array<SingleScheduler<T>>(threads){i => SingleScheduler(observer, queueSize, policy: policy, index: i)})
+    public init(observer: Observer<T>, threads: Int64, queueSize: Int64, policy!: BackPressure = BackPressure.Current) {
+        this(Array<SingleScheduler<T>>(threads) {i => SingleScheduler(observer, queueSize, policy: policy, index: i)})
     }
     private prop nextIndex: Int64 {
-        get(){
+        get() {
             var idx = index.fetchAdd(1) % queues.size
-            if(idx < 0){
+            if (idx < 0) {
                 idx = -idx
             }
             idx
