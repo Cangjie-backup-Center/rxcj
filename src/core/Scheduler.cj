@@ -126,20 +126,17 @@ enum SingleSchedulerState<T> {
 
 class SingleScheduler<T> <: Scheduler<T> {
     var wrapper = None<FixedScheduler<T>>
-    private SingleScheduler(
-        observer: Observer<T>, 
-        private let queue: LinkedBlockingQueue<SingleSchedulerState<T>>,
-        private let policy!: BackPressure = BackPressure.Current,
-        private let index!: Int64 = 0) {
+    private SingleScheduler(observer: Observer<T>, private let queue: LinkedBlockingQueue<SingleSchedulerState<T>>,
+        private let policy!: BackPressure = BackPressure.Current, private let index!: Int64 = 0) {
         super(observer)
-        spawn{
-            try{
-                while(let state <- queue.remove()){
+        spawn {
+            try {
+                while (let state <- queue.remove()) {
                     func exec(state: SingleSchedulerState<T>): Bool {
-                        match(state){
-                            case Item(item) => match(item){
+                        match (state) {
+                            case Item(item) => match (item) {
                                 case Some(v) => this.observer.onNext(v)
-                                case _ => 
+                                case _ =>
                                     this.observer.onComplete()
                                     return false
                             }
@@ -147,31 +144,31 @@ class SingleScheduler<T> <: Scheduler<T> {
                         }
                         true
                     }
-                    if(!exec(state)){
+                    if (!exec(state)) {
                         return
                     }
-                    while(this.queue.size == 0 && let Some(w) <- wrapper) {
+                    while (this.queue.size == 0 && let Some(w) <- wrapper) {
                         let queues = w.queues
                         let qsize = queues.size
                         var stolen = 0
-                        for(i in 1 .. qsize){
-                            if(let Some(state) <- queues[(index + i) % qsize].queue.tryRemove()){
+                        for (i in 1..qsize) {
+                            if (let Some(state) <- queues[(index + i) % qsize].queue.tryRemove()) {
                                 stolen++
-                                if(!exec(state)){
+                                if (!exec(state)) {
                                     return
                                 }
                             }
-                            if(this.queue.size > 0) {
+                            if (this.queue.size > 0) {
                                 break
                             }
                         }
-                        if(stolen == 0){
+                        if (stolen == 0) {
                             break
                         }
                         stolen = 0
                     }
                 }
-            }catch(e: Exception) {
+            } catch (e: Exception) {
                 this.observer.onError(e)
             }
         }
@@ -184,38 +181,38 @@ class SingleScheduler<T> <: Scheduler<T> {
         this(observer, LinkedBlockingQueue<SingleSchedulerState<T>>(), policy: policy, index: index)
     }
     private func schedule(state: SingleSchedulerState<T>): Unit {
-        if(queue.size < queue.capacity){
+        if (queue.size < queue.capacity) {
             queue.add(state)
-        }else{
+        } else {
             func callee(): Unit {
-                try{
-                    match(state){
-                        case Item(item) => match(item) {
+                try {
+                    match (state) {
+                        case Item(item) => match (item) {
                             case Some(v) => this.observer.onNext(v)
                             case _ => this.observer.onComplete()
                         }
                         case Ex(ex) => this.observer.onError(ex)
                     }
-                }catch(e: Exception){
+                } catch (e: Exception) {
                     this.observer.onError(e)
                 }
             }
-            match(policy) {
+            match (policy) {
                 case Discarding => ()
-                case DropOldest => 
+                case DropOldest =>
                     queue.remove()
                     schedule(state)
                 case BlockingOrDiscarding(d) => queue.add(state, d)
-                case BlockingOrThrowing(d) => if(!queue.add(state, d)){
-                    throw FullSchedulerException()
-                }
+                case BlockingOrThrowing(d) =>
+                    if (!queue.add(state, d)) {
+                        throw FullSchedulerException()
+                    }
                 case Throwing => throw FullSchedulerException()
                 case Current => callee()
-                case NewThread => spawn{callee()}
+                case NewThread => spawn {callee()}
                 case Action(f) => f(callee)
             }
         }
-        
     }
     public func schedule(item: ?T): Unit {
         schedule(Item(item))
