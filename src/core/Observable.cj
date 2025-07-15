@@ -82,39 +82,16 @@ public class Observable<T> {
         iterable(f, asyncCombined: asyncCombined)
     }
     /**
-     * 使用数据发射器构造被观察者，初始化时创建了新线程，不必额外保证Emitter.on*(*)跟Observable.immediately()在不同的线程
-     */
-    public static func emitter(emit: Emitter<T>, asyncCombined!: Bool = false): Observable<T> {
-        emitter({=> emit}, asyncCombined: asyncCombined)
-    }
-    /**
-     * 使用数据发射器构造被观察者，初始化时创建了新线程，不必额外保证Emitter.on*(*)跟Observable.immediately()在不同的线程
-     */
-    public static func emitter(emit: () -> Emitter<T>, asyncCombined!: Bool = false): Observable<T> {
-        emitter({=> spawn {emit()}}, asyncCombined: asyncCombined)
-    }
-    /**
      * 使用数据发射器构造被观察者
      */
-    public static func emitter(emit: () -> Future<Emitter<T>>, asyncCombined!: Bool = false): Observable<T> {
-        iterable({=> EmitterIterator<T>(emit().get())}, asyncCombined: asyncCombined)
-    }
-    /**
-     * 使用数据发射器构造被观察者
-     */
-    public static func emitter(emit: Future<Emitter<T>>, asyncCombined!: Bool = false): Observable<T> {
-        emitter({=> emit}, asyncCombined: asyncCombined)
-    }
-    /**
-     * 使用数据发射器构造被观察者
-     */
-    public static func emiiter(emit: (Emitter<T>) -> Unit, bufSize!: Int64 = 1, asyncCombined!: Bool = false): Observable<T> {
-        emitter({=>
+    public static func emiter(emit: (Emitter<T>) -> Unit, bufSize!: Int64 = 1, asyncCombined!: Bool = false): Observable<T> {
+        iterable({=>
             let e = Emitter<T>(qsize: bufSize)
-            emit(e)
-            e
+            spawn{emit(e)}
+            EmitterIterator<T>(e)
         }, asyncCombined: asyncCombined)
     }
+
     /**
      * 只有一个数据的被观察者，iterator把item转化成迭代器
      * asyncCombined决定是否异步执行每个观察者，false：单线程执行所有观察者，true：每个观察者对应一个线程；观察者接收到的数据是否启用新线程由背压策略决定
