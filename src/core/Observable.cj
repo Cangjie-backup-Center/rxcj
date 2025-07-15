@@ -21,7 +21,7 @@ public class Observable<T> {
         this.observer = CombinedObserver<T>(async: asyncCombined)
         this.scheduler = Scheduler<T>.current(observer)
     }
-    
+
     /**
      * 使用迭代器I构造被观察者
      * asyncCombined决定是否异步执行每个观察者，false：单线程执行所有观察者，true：每个观察者对应一个线程；观察者接收到的数据是否启用新线程由背压策略决定
@@ -50,13 +50,13 @@ public class Observable<T> {
     public static func iterable<I>(items: I, asyncCombined!: Bool = false): Observable<T> where I <: Iterable<T> {
         iterable<I>({=> items}, asyncCombined: asyncCombined)
     }
-    
+
     /**
      * 将每个Future的结果连接成一个迭代器
      * asyncCombined决定是否异步执行每个观察者，false：单线程执行所有观察者，true：每个观察者对应一个线程；观察者接收到的数据是否启用新线程由背压策略决定
      */
     public static func iterable(futures: () -> Iterable<Future<T>>, asyncCombined!: Bool = false): Observable<T> {
-        iterable<Iterator<T>>({=> futures().iterator().map{f => f.get()}}, asyncCombined: asyncCombined)
+        iterable<Iterator<T>>({=> futures().iterator().map {f => f.get()}}, asyncCombined: asyncCombined)
     }
     /**
      * 将每个Future的结果连接成一个迭代器
@@ -82,22 +82,22 @@ public class Observable<T> {
         iterable(f, asyncCombined: asyncCombined)
     }
     /**
-     * 使用数据发射器构造被观察者，须确保emitter.on*(*)调用方跟调用observable.immediately()的线程不是同一个
+     * 使用数据发射器构造被观察者，初始化时创建了新线程，不必额外保证Emitter.on*(*)跟Observable.immediately()在不同的线程
      */
     public static func emitter(emit: Emitter<T>, asyncCombined!: Bool = false): Observable<T> {
-        iterable(EmitterIterator<T>(emit), asyncCombined: asyncCombined)
+        emitter({=> emit}, asyncCombined: asyncCombined)
     }
     /**
-     * 使用数据发射器构造被观察者，须确保emitter.on*(*)调用方跟调用observable.immediately()的线程不是同一个
+     * 使用数据发射器构造被观察者，初始化时创建了新线程，不必额外保证Emitter.on*(*)跟Observable.immediately()在不同的线程
      */
-    public static func emitter(emit: ()->Emitter<T>, asyncCombined!: Bool = false): Observable<T> {
-        iterable({=> EmitterIterator<T>(emit())}, asyncCombined: asyncCombined)
+    public static func emitter(emit: () -> Emitter<T>, asyncCombined!: Bool = false): Observable<T> {
+        emitter({=> spawn {emit()}}, asyncCombined: asyncCombined)
     }
     /**
      * 使用数据发射器构造被观察者
      */
     public static func emitter(emit: () -> Future<Emitter<T>>, asyncCombined!: Bool = false): Observable<T> {
-        emitter({=> emit().get()}, asyncCombined: asyncCombined)
+        iterable({=> EmitterIterator<T>(emit().get())}, asyncCombined: asyncCombined)
     }
     /**
      * 使用数据发射器构造被观察者
@@ -177,19 +177,21 @@ public class Observable<T> {
     public static func empty(asyncCombined!: Bool = false): Observable<T> {
         Observable<T>({=> EmptyIterator<T>()}, asyncCombined: asyncCombined)
     }
-    
+
     /**
      * 把所有类型是I的迭代器连接成一个迭代器，
      * asyncCombined决定是否异步执行每个观察者，false：单线程执行所有观察者，true：每个观察者对应一个线程；观察者接收到的数据是否启用新线程由背压策略决定
      */
-    public static func concat<I1, I2>(iterables: () -> I2, asyncCombined!: Bool = false): Observable<T> where I2 <: Iterable<I1>, I1 <: Iterable<T> {
-        Observable<T>({=> iterables().iterator().flatMap{i => i.iterator()}}, asyncCombined: asyncCombined)
+    public static func concat<I1, I2>(iterables: () -> I2, asyncCombined!: Bool = false): Observable<T> where I2 <: Iterable<I1>,
+        I1 <: Iterable<T> {
+        Observable<T>({=> iterables().iterator().flatMap {i => i.iterator()}}, asyncCombined: asyncCombined)
     }
     /**
      * 把所有类型是I的迭代器连接成一个迭代器，
      * asyncCombined决定是否异步执行每个观察者，false：单线程执行所有观察者，true：每个观察者对应一个线程；观察者接收到的数据是否启用新线程由背压策略决定
      */
-    public static func concat<I1, I2>(iterables: I2, asyncCombined!: Bool = false): Observable<T> where I1 <: Iterable<T>, I2 <: Iterable<I1> {
+    public static func concat<I1, I2>(iterables: I2, asyncCombined!: Bool = false): Observable<T> where I1 <: Iterable<T>,
+        I2 <: Iterable<I1> {
         concat<I1, I2>({=> iterables}, asyncCombined: asyncCombined)
     }
     /**
@@ -206,19 +208,21 @@ public class Observable<T> {
     public static func concat<I>(iterables: Array<I>, asyncCombined!: Bool = false): Observable<T> where I <: Iterable<T> {
         concat<I>({=> iterables}, asyncCombined: asyncCombined)
     }
-    
+
     /**
      * 把所有类型是I的迭代器连接成一个迭代器，
      * asyncCombined决定是否异步执行每个观察者，false：单线程执行所有观察者，true：每个观察者对应一个线程；观察者接收到的数据是否启用新线程由背压策略决定
      */
-    public static func concat<I1, I2>(iterables: () -> Future<I2>, asyncCombined!: Bool = false): Observable<T> where I2 <: Iterable<I1>, I1 <: Iterable<T> {
+    public static func concat<I1, I2>(iterables: () -> Future<I2>, asyncCombined!: Bool = false): Observable<T> where I2 <: Iterable<I1>,
+        I1 <: Iterable<T> {
         concat<I1, I2>({=> iterables().get()}, asyncCombined: asyncCombined)
     }
     /**
      * 把所有类型是I的迭代器连接成一个迭代器，
      * asyncCombined决定是否异步执行每个观察者，false：单线程执行所有观察者，true：每个观察者对应一个线程；观察者接收到的数据是否启用新线程由背压策略决定
      */
-    public static func concat<I1, I2>(iterables: Future<I2>, asyncCombined!: Bool = false): Observable<T> where I1 <: Iterable<T>, I2 <: Iterable<I1> {
+    public static func concat<I1, I2>(iterables: Future<I2>, asyncCombined!: Bool = false): Observable<T> where I1 <: Iterable<T>,
+        I2 <: Iterable<I1> {
         concat<I1, I2>({=> iterables}, asyncCombined: asyncCombined)
     }
     /**
@@ -235,7 +239,7 @@ public class Observable<T> {
     public static func concat<I>(iterables: Future<Array<I>>, asyncCombined!: Bool = false): Observable<T> where I <: Iterable<T> {
         concat<I>({=> iterables}, asyncCombined: asyncCombined)
     }
-    
+
     /**
      * 订阅观察者
      */
@@ -289,7 +293,7 @@ public class Observable<T> {
      * 判断是否取消
      */
     public prop isDisposed: Bool {
-        get(){
+        get() {
             disposed_.load()
         }
     }
@@ -298,7 +302,7 @@ public class Observable<T> {
      */
     public func dispose(completion!: Bool = false): Unit {
         disposed_.store(true)
-        if(completion){
+        if (completion) {
             scheduler.schedule(None<T>)
         }
     }
@@ -344,7 +348,6 @@ public class Observable<T> {
         delay(Duration.Zero)
     }
 }
-
 
 public class SingleIterator<T> <: Iterator<T> {
     public SingleIterator(private var item: ?T) {}
