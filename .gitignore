@@ -9,7 +9,7 @@ cjlintignore.cfg
 cjpm.lock
 .cjpm-history
 *.cj.macrocall
-fountain.iml
+rxcj.iml
 *.iml
 .devbrain/
 .devbrain/*
