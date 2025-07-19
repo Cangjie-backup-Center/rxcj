@@ -1,5 +1,6 @@
-==这是一个反应式编程的简单实现==
+这是一个反应式编程的简单实现
 
+# 最简单用法
 ```cj
 let observable = Observable<Int64>
 .iterable([1,2,3])
@@ -10,3 +11,62 @@ let observable = Observable<Int64>
 observable.dispose()// 每次获取下次数据前都会检查内部变量disposed_，disposed是false的立即结束。dispose()修改disposed_为true。
 //disposed_类型是AtomicBool
 ```
+# 初始化方式
+1. iterable
+    1. 接收一个`Iterable<T>`实例
+    2. 接收一个`()->Iterable<T>`实例
+    3. 接收一个`()->Future<Iterable<T>>`实例
+    4. 接收一个`Future<Iterable<T>>`实例
+    5. 接收一个`()->Future<Iterable<T>>`实例
+2. emitter
+    接收一个`(Emitter<T>) -> Unit`实例
+3. single
+    1. 接收一个`T`实例
+    2. 接收一个`()->T`实例
+    3. 接收一个`Future<T>`实例
+    4. 接收一个`()->Future<T>`实例
+4. maybe
+    1. 接收一个`?T`实例
+    2. 接收一个`()->?T`实例
+    3. 接收一个`Future<?T>`实例
+    4. 接收一个`()->Future<?T>`实例
+5. empty
+    创建一个空的被观察者
+6. concat
+    1. 接收一个`Iterable<Iterable<T>>`实例，并把它展开成`Iterator<T>`
+    2. 接收一个`()->Iterable<Iterable<T>>`实例，并把它展开成`Iterator<T>`
+    3. 接收一个`Future<Iterable<Iterable<T>>`实例，并把它展开成`Iterator<T>`
+    4. 接收一个`()->Future<Iterable<Iterable<T>>>`实例，并把它展开成`Iterator<T>`
+
+# 多个观察者
+    以上每个初始化函数都可以接收命名参数`asyncCombined!: Bool`，用来决定多个观察者是否单独开启线程还是所有观察者都使用一个线程
+# 每条数据的处理策略
+ 1. withAlwaysNew()
+    总是使用新线程处理每条数据
+ 2. withCurrent()
+    总是使用当前线程处理每条数据
+ 3. withSingle(...)
+    使用指定背压策略和数据队列长度初始化数据处理策略，一直使用同一个线程处理所有数据
+ 4. withFixed(...)
+    使用指定背压策略、数据队列长度和线程数初始化数据处理策略，一直使用这几个线程处理所有数据
+# 背压策略
+    只有单线程和固定线程数的处理策略才支持背压策略，如果产生新数据时，数据队列已满，则触发背压策略
+## BackPressure
+ 1. Discarding
+    丢弃新数据
+ 2. DropOldest
+    丢弃队列头的数据
+ 3. BlockingOrDiscarding(Duration)
+    阻塞指定时长后如果队列还是满的则丢弃最新数据
+ 4. BlockingOrThrowing(Duration)
+    阻塞指定时长后如果队列还是满的就抛出异常
+ 5. BlockingOrDropingOldest(Duration)
+    阻塞指定时长后如果队列还是满的就丢弃队列头部的数据
+ 6. Throwing
+    如果队列是满的立即抛出异常
+ 7. Current
+    如果队列是满的就立即使用当前线程处理当前数据
+ 8. NewThread
+    如果队列是满的就立即使用新线程处理当前数据
+ 9. Action((()->Unit) -> Unit)
+    如果队列是满的就使用指定函数处理当前数据
