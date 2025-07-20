@@ -45,8 +45,13 @@ observable.dispose()// 每次获取下次数据前都会检查内部变量dispos
     3. 接收一个`Future<Iterable<Iterable<T>>`实例，并把它展开成`Iterator<T>`
     4. 接收一个`()->Future<Iterable<Iterable<T>>>`实例，并把它展开成`Iterator<T>`
 
-# 多个观察者
+# 注册观察者
+  - subscribe(Observer<T>)
+    - 可多次调用注册多个观察者
+    - 由初始化时的asyncCombined参数决定是否并行执行各个观察者
+## 多个观察者
     以上每个初始化函数都可以接收命名参数`asyncCombined!: Bool`，用来决定多个观察者是否单独开启线程还是所有观察者都使用一个线程
+
 # 每条数据的处理策略
  1. withAlwaysNew()
     总是使用新线程处理每条数据
