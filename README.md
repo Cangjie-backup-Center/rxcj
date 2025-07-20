@@ -20,6 +20,13 @@ observable.dispose()// 每次获取下次数据前都会检查内部变量dispos
     5. 接收一个`()->Future<Iterable<T>>`实例
 2. emitter
     接收一个`(Emitter<T>) -> Unit`实例
+    - `Emitter<T>`
+      - onNext(T)
+        发送一条数据
+      - onComplete()
+        发送完成事件
+      - onError(Exception)
+        发送异常
 3. single
     1. 接收一个`T`实例
     2. 接收一个`()->T`实例
@@ -49,6 +56,16 @@ observable.dispose()// 每次获取下次数据前都会检查内部变量dispos
     使用指定背压策略和数据队列长度初始化数据处理策略，一直使用同一个线程处理所有数据
  4. withFixed(...)
     使用指定背压策略、数据队列长度和线程数初始化数据处理策略，一直使用这几个线程处理所有数据
+# 启动
+  1. delay(Duration)
+     延迟Duration后启动
+  2. defer()
+     0延迟新线程启动
+  3. immediately()
+     当前线程立即启动
+# 停止
+  - dispose(completion!: Bool = false)
+    停止当前被观察者，如果参数是true就发送onComplete()事件
 # 背压策略
     只有单线程和固定线程数的处理策略才支持背压策略，如果产生新数据时，数据队列已满，则触发背压策略
 ## BackPressure
@@ -70,3 +87,20 @@ observable.dispose()// 每次获取下次数据前都会检查内部变量dispos
     如果队列是满的就立即使用新线程处理当前数据
  9. Action((()->Unit) -> Unit)
     如果队列是满的就使用指定函数处理当前数据
+
+# `Observer<T>`
+  - onNext(T)
+    接收一条数据
+  - onComplete()
+    接收完成事件
+  - onError(Exception)
+    接收一个异常
+## `FuncObserver<T> <: Observer<T>`
+   - setNextFunc((T) -> Unit)
+     指定接收数据的函数
+   - setErrorFunc((Exception) -> Unit)
+     指定接收异常的函数
+   - setComplete(() -> Unit)
+     指定接收完成事件的函数
+## `EmptyObserver<T>`
+   空的观察者
