@@ -11,4 +11,5 @@ package rxcj.core
 
 internal import std.collection.ArrayList
 internal import std.collection.concurrent.*
+internal import std.reflect.*
 internal import std.sync.*

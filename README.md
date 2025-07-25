@@ -49,6 +49,20 @@ observable.dispose()// 每次获取下次数据前都会检查内部变量dispos
   - subscribe(Observer<T>)
     - 可多次调用注册多个观察者
     - 由初始化时的asyncCombined参数决定是否并行执行各个观察者
+    - 使用观察者类型全限定名作为名称
+  - 有多个重载，还可以为观察者指定名称
+# 注销观察者
+  - dispose(completion)
+    强制结束，不再产生新数据。参数决定是否发送完成消息
+  - dispose(name)
+    注销指定名称的观察者
+  - dispose<O>() 
+    注销指定类型的全部观察者
+  - dispose<O>(name, O) where O <: Object & Observer<T>
+    注销指定名称和观察者实例，如果注册的观察者与参数不是同一实例会抛异常
+  - dispose<O>(observer: O): Unit where O <: Object & Observer<T> 
+    i注销指定实例的观察者，如果注册的观察者与参数不是同一实例会抛异常
+  - 如果当前已经没有观察者了将暂停产生新数据，直到注册新的观察者并重新调用启动函数
 ## 多个观察者
     以上每个初始化函数都可以接收命名参数`asyncCombined!: Bool`，用来决定多个观察者是否单独开启线程还是所有观察者都使用一个线程
 
@@ -109,3 +123,10 @@ observable.dispose()// 每次获取下次数据前都会检查内部变量dispos
      指定接收完成事件的函数
 ## `EmptyObserver<T>`
    空的观察者
+
+# 错误恢复器
+Observable.setErrorResumer
+有两个重载，一个会返回新的迭代器，一个可以复用当前被观察者的迭代器，并使用迭代器和当前被观察者的其它成员创建新的被观察者
+产生或消费数据时如果发生异常会执行错误恢复器
+
+# 
