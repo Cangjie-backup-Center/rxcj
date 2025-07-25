@@ -201,7 +201,7 @@ public class Observable<T> {
     }
     private func replayCached(observer: Observer<T>): Unit {
         spawn{
-            while(let Some(v) <- cache.get()){
+            for(v in cache) {
                 observer.onNext(v)
             }
         }

@@ -9,17 +9,16 @@
 */
 package rxcj.core
 
-public interface Cache<T> {
+public interface Cache<T> <: Iterable<T> {
     func new(): Cache<T>
-    func get(): ?T
     func set(value: T): Unit
 }
 public class EmptyCache<T> <: Cache<T> {
     public func new(): Cache<T> {
         this
     }
-    public func get(): ?T{
-        None<T>
+    public func iterator(): Iterator<T> {
+        EmptyIterator<T>()
     }
     public func set(value: T): Unit{
 
@@ -34,10 +33,8 @@ public class QueuedCache<T> <: Cache<T> {
     public func new(): Cache<T> {
         QueuedCache<T>(capacity)
     }
-    public func get(): ?T{
-        synchronized(lock) {
-            queue.removeFirst()
-        }
+    public func iterator(): Iterator<T> {
+        CacheIterator<T>(queue.iterator(), lock)
     }
     public func set(value: T): Unit{
         synchronized(lock) {
@@ -45,6 +42,15 @@ public class QueuedCache<T> <: Cache<T> {
                 queue.removeFirst()
             }
             queue.addLast(value)
+        }
+    }
+}
+class CacheIterator<T> <: Iterator<T> {
+    CacheIterator(private let itr: Iterator<T>, let lock: Mutex){}
+
+    public func next(): ?T {
+        synchronized(lock) {
+            itr.next()
         }
     }
 }
