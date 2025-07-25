@@ -17,7 +17,8 @@ let observable = Observable<Int64>
 .withCurrent()
 .defer()
 
-observable.dispose()// 每次获取下次数据前都会检查内部变量disposed_，disposed是false的立即结束。dispose()修改disposed_为true。
+observable.pause()//暂停产生新数据
+// 每次获取下次数据前都会检查内部变量disposed_，disposed_是false的立即结束。dispose()修改disposed_为true。
 //disposed_类型是AtomicBool
 ```
 # 初始化方式
@@ -70,7 +71,11 @@ observable.dispose()// 每次获取下次数据前都会检查内部变量dispos
   - dispose<O>(name, O) where O <: Object & Observer<T>
     注销指定名称和观察者实例，如果注册的观察者与参数不是同一实例会抛异常
   - dispose<O>(observer: O): Unit where O <: Object & Observer<T> 
-    i注销指定实例的观察者，如果注册的观察者与参数不是同一实例会抛异常
+    注销指定实例的观察者，如果注册的观察者与参数不是同一实例会抛异常
+  - disposeAll()
+    注销全部观察者
+  - pause(completion!: Bool = false)
+    暂停产生新数据，completion决定是否发送完成事件
   - 如果当前已经没有观察者了将暂停产生新数据，直到注册新的观察者并重新调用启动函数
 ## 多个观察者
     以上每个初始化函数都可以接收命名参数`asyncCombined!: Bool`，用来决定多个观察者是否单独开启线程还是所有观察者都使用一个线程
