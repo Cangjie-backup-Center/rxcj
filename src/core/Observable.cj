@@ -294,41 +294,53 @@ public class Observable<T> {
             false
         }
     }
+    
     /**
      * 取消执行，如果completion是true就向消费者发送完成事件
+     * 只停止不清空观察者
      */
     public func dispose(completion!: Bool = false): Unit {
         disposed_.store(true)
         completionOnDisposing.store(completion)
+    }
+    private func noObserver(){
+        if(this.observer.size == 0){
+            disposed_.store(true)
+        }
     }
     /**
      * 取消指定名称的观察者
      */
     public func dispose(name: String): Unit {
         this.observer.remove(name)
+        noObserver()
     }
     /**
      * 取消指定名称的观察者，如果参数observer与已注册观察者不是同一实例会抛出异常
      */
     public func dispose<O>(name: String, observer: O): Unit where O <: Object & Observer<T> {
         this.observer.remove<O>(name, observer)
+        noObserver()
     }
     /**
      * 取消指定观察者，如果没有找到相同实例的观察者将什么也不做
      */
     public func dispose<O>(observer: O): Unit where O <: Object & Observer<T> {
         this.observer.remove<O>(observer)
+        noObserver()
     }
     /**
      * 取消指定类型的观察者
      */
     public func dispose<O>(): Unit where O <: Observer<T> {
         observer.remove<O>()
+        noObserver()
     }
     /**
      *  当前线程执行
      */
     public func immediately(): Unit {
+        disposed_.store(false)
         try {
             if (isDisposed) {
                 return
@@ -344,7 +356,11 @@ public class Observable<T> {
             }
             for (item in getIterator()) {
                 scheduler.schedule(item)
-                if (isDisposed || observer.size == 0) {
+                if (isDisposed) {
+                    return
+                }
+                if(observer.size == 0){
+                    noObserver()
                     return
                 }
             }
