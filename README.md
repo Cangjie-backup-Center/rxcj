@@ -110,7 +110,7 @@ observable.pause()//暂停产生新数据
     阻塞指定时长后如果队列还是满的则丢弃最新数据
  4. BlockingOrThrowing(Duration)
     阻塞指定时长后如果队列还是满的就抛出异常
- 5. BlockingOrDropingOldest(Duration)
+ 5. BlockingOrDroppingOldest(Duration)
     阻塞指定时长后如果队列还是满的就丢弃队列头部的数据
  6. Throwing
     如果队列是满的立即抛出异常
