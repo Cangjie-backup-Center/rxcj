@@ -139,9 +139,11 @@ observable.pause()//暂停产生新数据
    空的观察者
 
 # 错误恢复器
-Observable.setErrorResumer
-有两个重载，一个会返回新的迭代器，一个可以复用当前被观察者的迭代器，并使用迭代器和当前被观察者的其它成员创建新的被观察者
-产生或消费数据时如果发生异常会执行错误恢复器
+  - public func setErrorResumer(resumer: (Exception) -> ?Iterable<T>): This
+  - public func setErrorResumer(resumeIfNone: Bool, resumer: (Exception) -> ?T) : This
+  - public func setErrorResumer(resumer: (Exception) -> Unit): This
+  - public func setErrorResumer(resumeIfFalse: Bool, resumer: (Exception) -> Bool): This
+
 
 # 重放
 Observable.replaySize(capacity)
