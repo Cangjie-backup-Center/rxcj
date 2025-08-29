@@ -36,7 +36,7 @@ public class EmptyObserver<T> <: Observer<T> {
     public func onComplete(): Unit {}
 }
 public class FuncObserver<T> <: Observer<T> {
-    private var nextFunc: (T) -> Any = {v => v}
+    private var nextFunc: (T) -> Unit = {_ => }
     private var errorFunc: (Exception) -> Unit = {_ => }
     private var completeFunc: () -> Unit = { => }
     init(){}
