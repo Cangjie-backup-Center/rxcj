@@ -36,7 +36,7 @@ public class EmptyObserver<T> <: Observer<T> {
     public func onComplete(): Unit {}
 }
 public class FuncObserver<T> <: Observer<T> {
-    private var nextFunc: (T) -> Unit = {_ => }
+    private var nextFunc: (T) -> Any = {v => v}
     private var errorFunc: (Exception) -> Unit = {_ => }
     private var completeFunc: () -> Unit = { => }
     init(){}
@@ -52,8 +52,14 @@ public class FuncObserver<T> <: Observer<T> {
     /**
      * 注册数据处理函数
      */
+    public func setNextFunc(callee: (SingleIterator<T>) -> Unit): This {
+        setNextFunc{v => callee(SingleIterator<T>(v))}
+    }
+    /**
+     * 注册数据处理函数
+     */
     public func setNextFunc(callee: (T) -> Unit): This {
-        nextFunc = callee
+        nextFunc = {v => callee(v)}
         this
     }
     /**
@@ -71,6 +77,7 @@ public class FuncObserver<T> <: Observer<T> {
         this
     }
 }
+
 /**
  * 多个观察者的组合，async决定是所有观察者由一个线程执行，还是观察者跟线程一一对应
  */
