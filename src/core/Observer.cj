@@ -52,27 +52,27 @@ public class FuncObserver<T> <: Observer<T> {
     /**
      * 注册数据处理函数
      */
-    public func setNextFunc(callee: (SingleIterator<T>) -> Unit): This {
-        setNextFunc{v => callee(SingleIterator<T>(v))}
+    public func setNext(callee: (SingleIterator<T>) -> Unit): This {
+        setNext{v => callee(SingleIterator<T>(v))}
     }
     /**
      * 注册数据处理函数
      */
-    public func setNextFunc(callee: (T) -> Unit): This {
+    public func setNext(callee: (T) -> Unit): This {
         nextFunc = {v => callee(v)}
         this
     }
     /**
      * 注册异常处理函数
      */
-    public func setErrorFunc(callee: (Exception) -> Unit): This {
+    public func setError(callee: (Exception) -> Unit): This {
         errorFunc = callee
         this
     }
     /**
      * 注册完成函数
      */
-    public func setCompleteFunc(callee: () -> Unit): This {
+    public func setComplete(callee: () -> Unit): This {
         completeFunc = callee
         this
     }
