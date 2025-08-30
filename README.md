@@ -122,6 +122,12 @@ observable.pause()//暂停产生新数据
      如果队列是满的就立即使用新线程处理当前数据
  10. `Action((()->Unit) -> Unit)`
      如果队列是满的就使用指定函数处理当前数据
+ 11. `BlockingOrCurrent(Duration)`
+     阻塞指定时长后如果队列还是满的就使用当前线程执行观察者
+ 12. `BlockingOrNewThread(Duration)`
+     阻塞指定时长后如果队列还是满的就使用新线程执行观察者
+ 13. `BlockingOrAction(Duration, (() -> Unit) -> Unit)`
+     阻塞指定时长后如果队列还是满的就使用指定函数执行观察者
 
 # `Observer<T>`
   - `onNext(T)`
@@ -147,6 +153,7 @@ observable.pause()//暂停产生新数据
   - `public func setErrorResumer(resumeIfNone: Bool, resumer: (Exception) -> ?T) : This`
   - `public func setErrorResumer(resumer: (Exception) -> Unit): This`
   - `public func setErrorResumer(resumeIfFalse: Bool, resumer: (Exception) -> Bool): This`
+  - `public func setErrorResumer(resumeIfNone: Bool, resumer: (Exception) -> ?(Emitter<T>) -> Unit): This`
 
 
 # 重放
