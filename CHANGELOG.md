@@ -1,0 +1,19 @@
+# release-1.0.0
+1. 基本功能
+   - 观察者调度器
+   - 背压策略
+   - 注册观察者
+   - 数据生产方式及被观察者初始化方式
+   - 取消观察者
+   - 被观察者启动与停止
+   - 数据盗窃算法
+   - 数据发射器
+   - COPYRIGHT
+# release-1.0.1
+1. 改进背压策略
+2. 观察者onNext onComplete发生异常时执行onError
+# release-1.0.2
+1. 禁止启动没有注册观察者的被观察者
+2. disposed以后数据发生器立即停止
+# release-1.0.3
+1. 增加README.OpenSource
