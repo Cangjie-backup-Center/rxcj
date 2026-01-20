@@ -13,7 +13,7 @@ __________  ___ ____     |__|
 ```cj
 let observable = Observable<Int64>
 .iterable([1,2,3])
-.subscribe('test', FuncObserver<Int64>().setNextFunc{v => println(v)})
+.subscribe('test', FuncObserver<Int64>().setNext{v => println(v)})
 .withCurrent()
 .defer()
 
