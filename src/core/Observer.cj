@@ -39,7 +39,7 @@ public class FuncObserver<T> <: Observer<T> {
     private var nextFunc: (T) -> Unit = {_ => }
     private var errorFunc: (Exception) -> Unit = {_ => }
     private var completeFunc: () -> Unit = { => }
-    init(){}
+    FuncObserver(let name: String){}
     public func onNext(item: T): Unit {
         try{
             nextFunc(item)
@@ -117,7 +117,11 @@ public class CombinedObserver<T> <: Observer<T> {
      * 如果如果试图注册FuncObserver<T>会抛出异常，如果同一类型的观察者重复注册会抛出异常
      */
     public func add(observer: Observer<T>): This{
-        add(TypeInfo.of(observer).qualifiedName, observer)
+        add(if(let ob: FuncObserver<T> <- observer){
+            ob.name
+        }else{
+            TypeInfo.of(observer).qualifiedName
+        }, observer)
         this
     }
     /**
@@ -125,9 +129,6 @@ public class CombinedObserver<T> <: Observer<T> {
      * name是观察者名称，observer是注册的观察者
      */
     public func add(name: String, observer: Observer<T>): This {
-        if(observer is FuncObserver<T>){
-            throw ObserverRegistrationException('to invoke add(name: String) or add(name: String, observer: Observer<T>) insdead')
-        }
         addIfAbsent(name, observer)
         this
     }
