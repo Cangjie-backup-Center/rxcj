@@ -44,7 +44,7 @@ public class Discarding<T> <: BackPressure<T> {
         bp.scheduler_ = this.scheduler_
         bp
     }
-    protected func schedule(state: SingleSchedulerState<T>): Unit {}
+    protected func schedule(_: SingleSchedulerState<T>): Unit {}
 }
 /**
  * 丢弃最旧数据
@@ -95,7 +95,7 @@ public class Throwing<T> <: BackPressure<T> {
         bp.scheduler_ = this.scheduler_
         bp
     }
-    protected func schedule(state: SingleSchedulerState<T>): Unit {
+    protected func schedule(_: SingleSchedulerState<T>): Unit {
         throw FullSchedulerException()
     }
 }

@@ -241,10 +241,10 @@ public class SingleScheduler<T> <: Scheduler<T> {
             this.observer.onError(e)
         }
     }
-    public func tryRemove(){
+    public func tryRemove(): ?SingleSchedulerState<T> {
         queue.tryRemove()
     }
-    public func add(state: SingleSchedulerState<T>){
+    public func add(state: SingleSchedulerState<T>): Unit {
         queue.add(state)
     }
     public func add(state: SingleSchedulerState<T>, timeout: Duration): Bool {

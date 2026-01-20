@@ -101,7 +101,7 @@ public class CombinedObserver<T> <: Observer<T> {
     /**
      * 清除观察者，如果completion是true，每个观察者被清除时都向其发送完成事件
      */
-    public func clear(completion: Bool){
+    public func clear(completion: Bool): Unit {
         for((k, _) in observers) {
             remove(k, completion)
         }

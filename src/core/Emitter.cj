@@ -46,13 +46,13 @@ public class Emitter<T> {
             case Ex(e) => throw e
         }
     }
-    public func onNext(data: T) {
+    public func onNext(data: T): Unit {
         q.add(Data(data))
     }
-    public func onError(e: Exception) {
+    public func onError(e: Exception): Unit {
         q.add(Ex(e))
     }
-    public func onComplete() {
+    public func onComplete(): Unit {
         q.add(Data(None))
     }
 }

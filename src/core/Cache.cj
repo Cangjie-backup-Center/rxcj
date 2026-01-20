@@ -27,10 +27,10 @@ public class EmptyCache<T> <: Cache<T> {
     public func iterator(): Iterator<T> {
         EmptyIterator<T>()
     }
-    public func set(value: T): Unit{
+    public func set(_: T): Unit{
 
     }
-    public func replay(observer: Observer<T>, fn: () -> Unit): Unit {
+    public func replay(_: Observer<T>, fn: () -> Unit): Unit {
         fn()
     }
 }

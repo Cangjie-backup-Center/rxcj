@@ -404,7 +404,7 @@ public class Observable<T> {
     /**
      * 取消全部观察者
      */
-    public func disposeAll(completion!: Bool = false) {
+    public func disposeAll(completion!: Bool = false): Unit {
         this.observer.clear(completion)
         disposed_.store(true)
     }

@@ -329,8 +329,4 @@ public class RxcjTest{
         let sameThread = refEq(onet.load().getOrThrow(), twot.load().getOrThrow())
         @Assert(sameThread, false)
     }
-    @TestCase
-    public func testSleep(){
-        sleep(Duration.second * 5)
-    }
 }
