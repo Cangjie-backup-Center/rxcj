@@ -30,7 +30,9 @@ public class EmptyCache<T> <: Cache<T> {
     public func set(value: T): Unit{
 
     }
-    public func replay(observer: Observer<T>, fn: () -> Unit): Unit {}
+    public func replay(observer: Observer<T>, fn: () -> Unit): Unit {
+        fn()
+    }
 }
 public class QueuedCache<T> <: Cache<T> {
     private let queue: LinkedList<T>
