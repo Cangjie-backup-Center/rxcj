@@ -2,7 +2,7 @@
   cjc-version = "1.0.0"
   name = "rxcj"
   organization = "cangjie_tpc"
-  description = "响应式编程"
+  description = "反应式编程"
   version = "1.1.1"
   target-dir = ""
   src-dir = ""
