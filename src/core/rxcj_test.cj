@@ -90,7 +90,7 @@ public class RxcjTest{
     @TestCase
     public func testEmptyAndImmediately(): Unit {
         Observable<Int64>.empty()
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>('testEmptyAndImmediately').setNext{v: Int64 => 
             throw Exception('unreachable')
         }.setComplete{
             synchronized(mutex){
