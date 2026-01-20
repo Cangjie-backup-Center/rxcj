@@ -2,7 +2,7 @@
   cjc-version = "1.0.0"
   name = "rxcj"
   description = "nothing here"
-  version = "1.0.0"
+  version = "1.0.3"
   target-dir = ""
   src-dir = ""
   output-type = "dynamic"
