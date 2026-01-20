@@ -13,7 +13,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
  */
-package rxcj.core
+package cangjie_tpc::rxcj.core
 
 import std.collection.*
 import std.sync.*
@@ -27,13 +27,13 @@ public class RxcjTest{
     public func testFutureIterableAndImmediately(): Unit {
         let i = AtomicInt64(1)
         Observable<Int64>.iterable({=> spawn{[1,2,3]}})
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             synchronized(mutex){
                 @Assert(i.load(), v)
                 i.fetchAdd(1)
                 println(v)
             }
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testFutureIterableAndImmediately")
             }
@@ -43,13 +43,13 @@ public class RxcjTest{
     public func testFutureIterableAndDefer(): Unit {
         let i = AtomicInt64(2)
         Observable<Int64>.iterable({=> spawn{[2,4,6]}})
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             synchronized(mutex){
                 @Assert(i.load(), v)
                 i.fetchAdd(2)
                 println(v)
             }
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testFutureIterableAndDefer")
             }
@@ -59,13 +59,13 @@ public class RxcjTest{
     public func testIterableAndDefer(): Unit {
         let i = AtomicInt64(1)
         Observable<Int64>.iterable({=> spawn{[1,3,5]}})
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             synchronized(mutex){
                 @Assert(i.load(), v)
                 i.fetchAdd(2)
                 println(v)
             }
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testIterableAndDefer")
             }
@@ -75,13 +75,13 @@ public class RxcjTest{
     public func testIterableAndImmediately(): Unit {
         let i = AtomicInt64(11)
         Observable<Int64>.iterable({=> spawn{[11,13,15]}})
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             synchronized(mutex){
                 @Assert(i.load(), v)
                 i.fetchAdd(2)
                 println(v)
             }
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testIterableAndImmediately")
             }
@@ -90,9 +90,9 @@ public class RxcjTest{
     @TestCase
     public func testEmptyAndImmediately(): Unit {
         Observable<Int64>.empty()
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             throw Exception('unreachable')
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testEmptyAndImmediately")
             }
@@ -101,9 +101,9 @@ public class RxcjTest{
     @TestCase
     public func testEmptyAndDefer(): Unit {
         Observable<Int64>.empty()
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             throw Exception('unreachable')
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testEmptyAndDefer")
             }
@@ -112,12 +112,12 @@ public class RxcjTest{
     @TestCase
     public func testSingleAndDefer(): Unit {
         Observable<Int64>.single(100)
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             synchronized(mutex){
                 @Assert(100, v)
                 println(100)
             }
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testSingleAndDefer")
             }
@@ -126,12 +126,12 @@ public class RxcjTest{
     @TestCase
     public func testSingleAndImmediately(): Unit {
         Observable<Int64>.single(101)
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             synchronized(mutex){
                 @Assert(101, v)
                 println(101)
             }
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testSingleAndImmediately")
             }
@@ -140,12 +140,12 @@ public class RxcjTest{
     @TestCase
     public func testMaybeAndImmediately(): Unit {
         Observable<Int64>.maybe(200)
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             synchronized(mutex){
                 @Assert(200, v)
                 println(200)
             }
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testMaybeAndImmediately")
             }
@@ -155,13 +155,13 @@ public class RxcjTest{
     public func testConcatAndImmediately(): Unit {
         let n = AtomicInt64(10)
         Observable<Int64>.concat([[10, 20, 30], [40, 50, 60], [70, 80, 90]])
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             synchronized(mutex){
                 @Assert(n.load(), v)
                 n.fetchAdd(10)
                 println(v)
             }
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testConcatAndImmediately")
             }
@@ -177,13 +177,13 @@ public class RxcjTest{
             }
             emitter.onComplete()
         })
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             synchronized(mutex){
                 @Assert(n.load(), v)
                 n.fetchAdd(1000)
                 println(v)
             }
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testConcatAndImmediately")
             }
@@ -200,17 +200,17 @@ public class RxcjTest{
             }
             emitter.onError(Exception('too large'))
         })
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             synchronized(mutex){
                 @Assert(n.load(), v)
                 n.fetchAdd(1000)
                 println(v)
             }
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 throw Exception('unreachable')
             }
-        }.setErrorFunc{e => 
+        }.setError{e => 
             synchronized(mutex){
                 @Assert("too large", e.message)
                 println('emitter error too large')
@@ -221,12 +221,12 @@ public class RxcjTest{
     public func testCurrentAndImmediately(): Unit {
         let map = HashMap<Int64, ArrayList<Int64>>()
         Observable<Int64>.iterable([10000, 20000, 30000])
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             synchronized(mutex){
                 println(v)
                 map.addIfAbsent(Thread.currentThread.id, ArrayList<Int64>())?.add(v)
             }
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testAlwaysNewAndImmediately")
             }
@@ -239,12 +239,12 @@ public class RxcjTest{
     public func testAlwaysNewAndImmediately(): Unit {
         let map = HashMap<Int64, ArrayList<Int64>>()
         Observable<Int64>.iterable([10000, 20000, 30000])
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             synchronized(mutex){
                 println(v)
                 map.addIfAbsent(Thread.currentThread.id, ArrayList<Int64>())?.add(v)
             }
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testAlwaysNewAndImmediately")
             }
@@ -257,12 +257,12 @@ public class RxcjTest{
     public func testFixedAndImmediately(): Unit {
         let map = HashMap<Int64, ArrayList<Int64>>()
         Observable<Int64>.iterable([40000, 50000, 60000])
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             synchronized(mutex){
                 println(v)
                 map.addIfAbsent(Thread.currentThread.id, ArrayList<Int64>())?.add(v)
             }
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testFixedAndImmediately")
             }
@@ -277,21 +277,21 @@ public class RxcjTest{
         let onet = AtomicOptionReference<Thread>(None<Thread>)
         let twot = AtomicOptionReference<Thread>(None<Thread>)
         Observable<Int64>.iterable([4000,5000,6000], asyncCombined: false)
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             synchronized(mutex){
                 onet.store(Thread.currentThread)
                 @Assert(i.load(), v)
                 i.fetchAdd(1000)
                 println('${v} one')
             }
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testMultiObserver one")
             }
-        }).subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        }).subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             twot.store(Thread.currentThread)
             println('${v} two')
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testMultiObserver two")
             }
@@ -306,21 +306,21 @@ public class RxcjTest{
         let onet = AtomicOptionReference<Thread>(None<Thread>)
         let twot = AtomicOptionReference<Thread>(None<Thread>)
         Observable<Int64>.iterable([4000,5000,6000], asyncCombined: true)
-        .subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        .subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             synchronized(mutex){
                 println('${v} one')
                 onet.store(Thread.currentThread)
                 @Assert(i.load(), v)
                 i.fetchAdd(1000)
             }
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testMultiObserver one")
             }
-        }).subscribe(FuncObserver<Int64>().setNextFunc{v => 
+        }).subscribe(FuncObserver<Int64>().setNext{v: Int64 => 
             twot.store(Thread.currentThread)
             println('${v} two')
-        }.setCompleteFunc{
+        }.setComplete{
             synchronized(mutex){
                 println("complete testMultiObserver two")
             }
